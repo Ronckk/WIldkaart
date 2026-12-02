@@ -83,7 +83,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -103,11 +103,22 @@ jobs:
       - name: Versienummers achter scripts en stijlbladen
         run: python3 tools/seatable_sync.py --stamp --assets --root _site
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+      # GitHub vindt het zojuist geüploade pakket soms niet terug ('No artifacts named "github-pages"'); dat is een hapering
+      # aan hun kant. Dan wachten we even en proberen we het nog één keer; pas als dat ook mislukt, faalt de run.
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Even wachten voor een tweede poging
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
