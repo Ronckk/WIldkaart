@@ -374,3 +374,11 @@ vielen), zodat de kaart eerlijk blijft als het model slecht scoort. Een vak is 5
 middelpunt van de woonplaats (zie "Aanvallen op vee (privacy)"), dus de kaart verraadt geen bedrijf. Er zijn (nog) geen
 gegevens over schapen of landschap in het model. Tests: `node tools/test_risk_model.js` (draait ook via
 `python3 tools/test_risk_model.py` en in de GitHub-tests).
+
+## Controle op lege bestanden
+
+Na elke publicatie vraagt de Site-workflow met `tools/check_live.py` alle pagina's, scripts, stijlbladen en data van de
+live site op (met en zonder gzip). Komt er iets leeg of niet terug, dan publiceert hij nog een keer; is het dan nog niet
+goed, dan faalt de run. Zelf controleren: `python3 tools/check_live.py`. De controle kijkt vanaf de servers van GitHub,
+en die kunnen een andere cache raken dan een bezoeker in Nederland: ziet de site er bij jou toch kaal uit, start dan de
+workflow handmatig (Actions → Site → Run workflow). Tests: `python3 tools/test_check_live.py`.

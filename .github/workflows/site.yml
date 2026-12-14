@@ -122,3 +122,19 @@ jobs:
       - id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
+
+      # GitHub Pages leverde eens na een geslaagde publicatie bestanden leeg uit (0 bytes): geen opmaak en geen meldingen.
+      # Daarom kijken we na elke publicatie of de live site gevuld is; zo niet, dan publiceren we nog een keer, en pas als
+      # het dan nog niet goed is, faalt de run (en krijg je een mail).
+      - name: Controleren of de live site gevuld is
+        id: check
+        continue-on-error: true
+        run: python3 tools/check_live.py --root _site
+
+      - name: Opnieuw publiceren vanwege lege bestanden
+        if: steps.check.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Opnieuw controleren
+        if: steps.check.outcome == 'failure'
+        run: python3 tools/check_live.py --root _site
