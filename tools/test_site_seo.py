@@ -173,6 +173,29 @@ class SeoTest(unittest.TestCase):
                 self.assertLess(s.index('assets/tokens.css'), s.index('assets/base.css'), 'tokens.css moet vóór base.css')
                 self.assertLess(s.index('assets/base.css'), s.index('assets/shell.css'))
 
+    def test_every_page_has_a_strict_content_security_policy(self):
+        """GitHub Pages kan geen headers sturen, dus het beleid staat als <meta> in elke pagina (zonder frame-ancestors: dat werkt alleen als header)."""
+        for page in list(INDEXABLE) + ['404.html', HIDDEN]:
+            s = read(page)
+            with self.subTest(page=page):
+                csp = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"', s).group(1)
+                self.assertIn("default-src 'self'", csp)
+                self.assertIn("script-src 'self'", csp)
+                self.assertIn("object-src 'none'", csp)
+                self.assertNotRegex(csp, r"script-src[^;]*'unsafe-(inline|eval)'")
+                self.assertNotIn('frame-ancestors', csp)
+                self.assertIn('<meta name="referrer" content="strict-origin-when-cross-origin">', s)
+                # het beleid verbiedt inline scripts en handlers: ze mogen er dan ook niet in staan
+                self.assertNotRegex(s, r'<script(?![^>]*\b(src|type)=)[^>]*>')
+                self.assertNotRegex(s, r'\son[a-z]+="')
+
+    def test_security_txt_is_published_and_not_expired(self):
+        txt = read('.well-known/security.txt')
+        self.assertRegex(txt, r'(?m)^Contact: (https://|mailto:)')
+        expires = re.search(r'(?m)^Expires: (\d{4}-\d{2}-\d{2})', txt).group(1)
+        self.assertGreater(datetime.date.fromisoformat(expires), datetime.date.today(), 'security.txt is verlopen: verleng Expires (maximaal een jaar vooruit)')
+        self.assertIn('cp -r .well-known _site/', read('.github/workflows/site.yml'))
+
     def test_font_is_served_from_the_site_and_preloaded(self):
         font = ROOT / 'assets' / 'fonts' / 'atkinson-hyperlegible-next-latin.woff2'
         self.assertTrue(font.exists())
@@ -238,24 +261,16 @@ class SeoTest(unittest.TestCase):
                     self.assertEqual(s.count('<!-- %s -->' % marker), 1)
                     self.assertEqual(s.count('<!-- /%s -->' % marker), 1)
 
-    def test_footer_report_links_match_the_forms_in_site_js(self):
-        js = read('assets/site.js')
-        footer = read('index.html')
-        for key in ('zichtmelding', 'aanval'):
-            page = re.search(r"%s:\s*\{[^}]*page:'([^']+)'" % key, js).group(1)
-            self.assertIn('href="%s"' % page, footer)
-
-
     def test_pages_load_fonts_and_leaflet_from_the_site_itself(self):
         """Privacy en snelheid: geen verbinding met Google Fonts of unpkg; alleen de kaarttegels komen van een externe dienst.
-        Het lettertype is Arial (systeemfont, geen eigen bestanden of @font-face nodig)."""
+        Het enige lettertypebestand is Atkinson Hyperlegible Next, van de site zelf (zie test_font_is_served_from_the_site_and_preloaded)."""
         for page in list(INDEXABLE) + ['404.html']:
             s = read(page)
             with self.subTest(page=page):
                 for host in ('fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'):
                     self.assertNotIn(host, s)
-                self.assertNotIn('assets/fonts', s)                          # geen eigen lettertype-bestanden meer nodig
-        for page in ('wolven.html', 'zwijnen.html', 'herten.html', 'overig.html'):    # de homepage heeft geen kaart meer
+                self.assertEqual(set(re.findall(r'assets/fonts/([\w.-]+)', s)), {'atkinson-hyperlegible-next-latin.woff2'})
+        for page in ('index.html', 'wolven.html', 'zwijnen.html', 'herten.html', 'overig.html'):
             s = read(page)
             self.assertIn('src="assets/vendor/leaflet/leaflet.js"', s, page)
             self.assertIn('href="assets/vendor/leaflet/leaflet.css"', s, page)

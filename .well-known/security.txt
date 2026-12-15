@@ -1,0 +1,5 @@
+# Een kwetsbaarheid of fout gevonden op deze website? Meld het via de contactgegevens hieronder.
+Contact: https://rlode.nl/
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: nl, en
+Canonical: https://wildkaart.rlode.nl/.well-known/security.txt

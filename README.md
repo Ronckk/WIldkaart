@@ -223,6 +223,24 @@ gezet. Wijzig je iets (een link, een kolom, de tekst), pas dan het sjabloon aan 
 De meldlinks in de voettekst (`melden?type=...`) staan in het sjabloon zelf. Pagina-eigen voetnoten (bv. de uitleg over
 plaatsnamen) staan per pagina in `PAGES` in het script.
 
+## Beveiliging
+
+GitHub Pages stuurt zelf geen beveiligingsheaders en laat je die niet instellen. Wat de site zelf kan, staat erin:
+
+- **Content-Security-Policy** als `<meta>` in elke pagina: alleen scripts, lettertypes en stijl van de site zelf; kaarttegels alleen van
+  CARTO (`*.basemaps.cartocdn.com`); verbindingen alleen naar de site zelf en `api.pdok.nl` (plaatsnamen op de verborgen meldpagina).
+  Inline scripts en `onclick`-attributen zijn daarom niet toegestaan (de pagina's hebben er geen). Voeg je een externe dienst toe, zet
+  hem dan ook in dit beleid, anders blokkeert de browser hem. Het beleid staat in alle pagina's gelijk; een test controleert dat.
+  `style="…"`-attributen mogen wel (`style-src 'unsafe-inline'`), omdat de kaartbibliotheek en de pagina's ze gebruiken.
+- **Referrer-Policy** als `<meta name="referrer">`: `strict-origin-when-cross-origin`.
+- **security.txt** in `.well-known/security.txt` (RFC 9116), met als contact `https://rlode.nl/`. De publicatie kopieert de map mee.
+  `Expires` mag hoogstens een jaar vooruit staan en staat nu op **1 december 2027**: verleng dat tijdig (een test faalt zodra het verlopen is).
+
+**Wat een `<meta>` niet kan:** `X-Content-Type-Options`, `X-Frame-Options` (of `frame-ancestors`) en de echte `Content-Security-Policy`-header
+bestaan alleen als HTTP-header. Tests zoals internet.nl kijken naar die headers en blijven dus waarschuwen. Willen we dat oplossen, dan moet
+er een dienst voor de site staan die headers toevoegt, bijvoorbeeld Cloudflare (gratis) met een "Transform Rule" voor de antwoordheaders; dat
+vraagt een wijziging in de DNS van `rlode.nl` en dus een eigen keuze.
+
 ## Vindbaarheid (SEO)
 
 - Elke pagina heeft een eigen titel, beschrijving, canonical-adres, Open Graph/Twitter-gegevens en structured data (JSON-LD),
