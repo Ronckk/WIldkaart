@@ -173,6 +173,17 @@ class SeoTest(unittest.TestCase):
                 self.assertLess(s.index('assets/tokens.css'), s.index('assets/base.css'), 'tokens.css moet vóór base.css')
                 self.assertLess(s.index('assets/base.css'), s.index('assets/shell.css'))
 
+    def test_font_is_served_from_the_site_and_preloaded(self):
+        font = ROOT / 'assets' / 'fonts' / 'atkinson-hyperlegible-next-latin.woff2'
+        self.assertTrue(font.exists())
+        self.assertEqual(font.read_bytes()[:4], b'wOF2', 'geen geldig woff2-bestand')
+        tokens = read('assets/tokens.css')
+        self.assertIn('@font-face', tokens)
+        self.assertIn('fonts/atkinson-hyperlegible-next-latin.woff2', tokens)
+        self.assertIn('"Atkinson Hyperlegible Next"', tokens)
+        for page in list(INDEXABLE) + ['404.html', HIDDEN]:
+            self.assertIn('<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>', read(page), page)
+
     def test_every_page_has_a_skip_link_a_main_landmark_and_a_menu_button(self):
         for page in list(INDEXABLE) + ['404.html', HIDDEN]:
             s = read(page)

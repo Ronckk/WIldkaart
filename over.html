@@ -26,6 +26,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/map-tools.css">
@@ -74,7 +75,7 @@
 
   <section class="animal-card prose" id="wat-is-een-melding">
     <h2 class="card-title">Wat is een melding?</h2>
-    <p>Een melding is een waarneming die een bezoeker heeft doorgegeven via een van de twee formulieren. Er zijn twee soorten:</p>
+    <p>Een melding is een waarneming die is doorgegeven via een van de twee formulieren. Er zijn twee soorten:</p>
     <ul>
       <li><b>Zichtmelding:</b> iemand heeft een wolf, een zwijn of een ander wild dier (zoals een ree, hert of vos) gezien of gehoord, op een bepaalde plek en datum. Wolven en zwijnen hebben een eigen pagina, alle andere dieren staan op <a href="overig">Overig</a>.</li>
       <li><b>Aanval op vee:</b> vee is aangevallen. Bij zo&rsquo;n melding staat ook welke dieren zijn gedood en hoeveel. Bij een aanval op meerdere diersoorten tegelijk blijft het &eacute;&eacute;n aanval. Om de getroffen boeren te beschermen laat de site van een aanval <b>nooit de exacte plek</b> zien, alleen de plaats of het dorp.</li>
@@ -92,9 +93,9 @@
   <section class="animal-card prose" id="bronnen">
     <h2 class="card-title">Waar komen de gegevens vandaan?</h2>
     <ul>
-      <li><b>De meldingen</b> komen van bezoekers, via de formulieren op deze site. Ze worden bewaard in een database waar alleen wij bij kunnen.</li>
+      <li><b>De meldingen</b> komen binnen via twee formulieren: een voor zichtmeldingen en een voor aanvallen op vee. Ze worden bewaard in een database waar alleen wij bij kunnen.</li>
       <li><b>De controle</b> doen we met andere bronnen, zoals regionale kranten en geenwolf.com (zie hierboven).</li>
-      <li><b>De plaatsnaam</b> bij een stip wordt automatisch bepaald op basis van de locatie die de melder heeft aangegeven, met de gegevens van <a href="https://www.pdok.nl/" target="_blank" rel="noopener noreferrer">PDOK</a>.</li>
+      <li><b>De plaatsnaam</b> bij een stip wordt automatisch bepaald op basis van de locatie die bij de melding is aangegeven, met de gegevens van <a href="https://www.pdok.nl/" target="_blank" rel="noopener noreferrer">PDOK</a>.</li>
       <li><b>De cijfers, grafieken en de weekverwachting</b> worden automatisch berekend uit de gecontroleerde meldingen. De verwachting is een indicatie op basis van het meldingspatroon, geen voorspelling.</li>
       <li><b>De kaart</b> is van <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>-bijdragers, geleverd door CARTO.</li>
     </ul>
@@ -102,7 +103,7 @@
 
   <section class="animal-card prose" id="stip">
     <h2 class="card-title">Wat betekent een stip op de kaart?</h2>
-    <p>Elke stip is een plek waar &eacute;&eacute;n of meer gecontroleerde meldingen zijn gedaan. Hoe groter de stip, hoe meer meldingen op die plek. Klik op een stip om de meldingen te zien. De stip staat op de plek die de melder heeft aangegeven; dat is niet per se waar het dier nu is.</p>
+    <p>Elke stip is een plek waar &eacute;&eacute;n of meer gecontroleerde meldingen zijn gedaan. Hoe groter de stip, hoe meer meldingen op die plek. Klik op een stip om de meldingen te zien. De stip staat op de plek die bij de melding is aangegeven; dat is niet per se waar het dier nu is.</p>
     <p>Het type melding zie je aan de <b>vorm</b> en de kleur van de stip, dus ook als je kleuren moeilijk onderscheidt. Staat er op een plek ook een aanval, dan krijgt de stip de vorm van de aanval:</p>
     <ul class="key">
       <li><span class="swatch sw-zicht" aria-hidden="true"></span>Cirkel, blauw: zichtmelding</li>
@@ -121,8 +122,8 @@
   <section class="animal-card prose" id="privacy">
     <h2 class="card-title">Privacy</h2>
     <ul>
-      <li>Bij het melden vragen we <b>geen naam en geen e-mailadres</b>, alleen wat je hebt gezien, wanneer en waar. De formulieren draaien bij SeaTable.</li>
-      <li>Deze website plaatst zelf <b>geen cookies</b> en volgt je niet. Alleen je keuze voor licht of donker wordt in je eigen browser onthouden.</li>
+      <li>Bij een melding vragen we <b>geen naam en geen e-mailadres</b>, alleen wat er is gezien, wanneer en waar. De formulieren draaien bij SeaTable.</li>
+      <li>Deze website plaatst zelf <b>geen cookies</b> en volgt je niet. Er wordt niets over jou in je browser opgeslagen.</li>
       <li><b>Aanvallen op vee:</b> hiervoor vragen we alleen de plaats of het dorp, geen kaartpunt en geen straat. Op de kaart staat een aanval altijd in het midden van die plaats, ook als er bij het melden toch een exacte plek is doorgegeven. Zo kan niemand een getroffen boerderij opzoeken.</li>
       <li>Voor de kaartachtergrond laadt je browser kaartdelen van CARTO/OpenStreetMap. Die kunnen daarbij je IP-adres zien. De lettertypes en de kaartsoftware staan op deze site zelf.</li>
     </ul>

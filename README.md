@@ -17,7 +17,7 @@ Statisch, klaar om te hosten:
 - `assets/site.js` — de gedeelde data-laag: berekent alles uit de meldingen (tellingen, statistieken,
   "laatste 2 weken", weekverwachting, hotspots, weetjes, grafiek per maand) voor elke diersoort
 - Opmaak en scripts per pagina (zie "Opmaak en scripts" hieronder) en `assets/vendor/leaflet/` (de kaartbibliotheek):
-  alles wat de pagina's nodig hebben staat op de site zelf. Het lettertype is dat van het apparaat (systeemfont, geen eigen bestanden nodig).
+  alles wat de pagina's nodig hebben staat op de site zelf. Het lettertype is Atkinson Hyperlegible Next, één bestand van 34 KB in `assets/fonts/`.
 
 ## Data: één bron, meerdere kaarten
 
@@ -308,8 +308,13 @@ Alle kleuren zijn getoetst: tekst haalt minstens 4,5 : 1 op de achtergrond, rand
 behalve een kleur ook een eigen vorm en een naam (cirkel = zicht, ruit = aanval, driehoek = jonkies, vierkant = overig), want kleur alleen
 is voor kleurenblinden niet genoeg.
 
-**Lettertype:** `--font` in `tokens.css`. Dat is nu het lettertype van het apparaat, dus geen `.woff2`-bestanden of verbinding met Google
-Fonts nodig. `test_site_seo.py` faalt als een pagina naar Google Fonts of unpkg linkt.
+**Lettertype:** Atkinson Hyperlegible Next (Braille Institute, SIL Open Font License), gekozen om de leesbaarheid: letters als I, l en 1
+zijn goed te onderscheiden. Het is één variabel bestand (gewichten 400 tot 800), alleen de Latijnse tekens:
+`assets/fonts/atkinson-hyperlegible-next-latin.woff2` (34 KB, van Google Fonts gehaald en op de site zelf gezet). `@font-face` en
+`--font` staan in `tokens.css`; elke pagina laadt het bestand vooraf (`<link rel="preload">`). Er is dus geen verbinding met Google
+Fonts bij een bezoek, en `test_site_seo.py` faalt als een pagina daar toch naar linkt. Tekens buiten het Latijnse bereik vallen terug
+op het lettertype van het apparaat. Nieuwe versie nodig? Haal het bestand op via de `css2`-pagina van Google Fonts voor
+"Atkinson Hyperlegible Next" (de `latin`-set) en vervang het bestand; de naam blijft gelijk.
 
 ## De kaart
 

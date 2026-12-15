@@ -2,10 +2,21 @@
    De site is altijd licht (geen licht/donker-schakelaar). Alle kleuren zijn getoetst op deze ondergrond:
    tekst haalt minstens 4,5 : 1, randen van velden en knoppen minstens 3 : 1.
    Elk type melding heeft behalve een kleur ook een eigen vorm en een naam; kleur alleen is nooit de enige aanwijzing. */
+/* Atkinson Hyperlegible Next (Braille Institute, SIL Open Font License), variabel 400-800, alleen de Latijnse tekens (genoeg voor Nederlands).
+   Het bestand staat op de site zelf: geen verbinding met Google Fonts. Komt een teken er niet in voor, dan valt de browser terug op de rest van --font. */
+@font-face{
+  font-family:"Atkinson Hyperlegible Next";
+  font-style:normal;
+  font-weight:400 800;
+  font-display:swap;
+  src:url("fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root{
   color-scheme: light;
 
-  /* letter: Atkinson Hyperlegible Next (zodra het bestand in assets/fonts staat), anders het lettertype van het apparaat */
+  /* letter: Atkinson Hyperlegible Next, met het lettertype van het apparaat als terugval */
   --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 
   /* vlakken en tekst */

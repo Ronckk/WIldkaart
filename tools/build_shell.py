@@ -17,8 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-PLACE_NOTE = ('De plaatsnaam wordt automatisch bepaald op basis van de locatie die de melder heeft aangegeven; de stip staat op die '
-              'aangegeven plek. Meerdere meldingen op precies dezelfde plek vormen samen één bolletje ter grootte van het aantal; '
+PLACE_NOTE = ('De plaatsnaam wordt automatisch bepaald op basis van de locatie die bij de melding is aangegeven; de stip staat op die '
+              'plek. Meerdere meldingen op precies dezelfde plek vormen samen één bolletje ter grootte van het aantal; '
               'klik erop voor de volledige lijst.')
 
 # pagina -> welk menu-item actief is, en de eigen voetnoten van die pagina (ruwe HTML)
