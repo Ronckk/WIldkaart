@@ -1,121 +1,107 @@
 /* Menubalk en voettekst (staan als sjabloon in tools/build_shell.py; niet met de hand in de pagina's aanpassen).
-   Beide hebben een eigen achtergrondkleur over de volle breedte; de inhoud blijft binnen 980px.
-   De kleur pas je hieronder aan met --bar-bg. */
-:root{
-  --bar-bg:#1b1c1a;
-  --bar-ink:#f5f5f3;
-  --bar-ink-2:#c9c9c3;
-  --bar-muted:#93948e;
-  --bar-border:rgba(255,255,255,.14);
-  --bar-hover:rgba(255,255,255,.10);
-  --bar-active:rgba(255,255,255,.16);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --bar-bg:#070707; }
-}
-:root[data-theme="dark"]{ --bar-bg:#070707; }
+   Menubalk: wit, met het merkteken links. Voettekst: donker (--bar-bg in tokens.css), over de volle breedte. */
 
-/* de balken lopen tot de rand van het scherm, dus geen standaardmarge van de browser */
 body{ margin:0; }
+*,*::before,*::after{ box-sizing:border-box; }
+
+/* "Ga naar de inhoud": alleen zichtbaar als je met het toetsenbord binnenkomt */
+.skip-link{
+  position:absolute; left:12px; top:-60px; z-index:2000;
+  background:var(--accent); color:var(--accent-ink); font-weight:700; text-decoration:none;
+  padding:12px 18px; border-radius:0 0 12px 12px; transition:top .15s;
+}
+.skip-link:focus{ top:0; }
 
 /* ---------------------------------------------------------------- menubalk */
-.site-header{ background:var(--bar-bg); border-bottom:1px solid var(--bar-border); }
-.site-header-inner{ max-width:980px; margin:0 auto; padding:10px 20px; }
-.site-header .navbar{ margin:0; }
-.site-header .nav-link{ color:var(--bar-ink-2); }
-.site-header .nav-link:not(.is-soon):not(.active):hover{ background:var(--bar-hover); color:var(--bar-ink); }
-.site-header .nav-link.active{ background:var(--bar-active); color:var(--bar-ink); }
-.site-header .nav-link.is-soon{ color:var(--bar-muted); }
-.site-header .nav-link .soon-tag{ background:var(--bar-hover); color:var(--bar-muted); }
-.site-header .theme-toggle{ background:transparent; border-color:var(--bar-border); color:var(--bar-ink); }
-.site-header .theme-toggle:hover{ background:var(--bar-hover); }
-.site-header .nav-link:focus-visible,
-.site-header .theme-toggle:focus-visible{ outline:2px solid var(--bar-ink); outline-offset:2px; }
+.site-header{ position:relative; z-index:20; background:var(--surface); border-bottom:1px solid var(--border); }
+.site-header-inner{
+  max-width:1240px; margin:0 auto; padding:10px 32px;
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 28px;
+}
+.brand{ display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink); font-weight:800; font-size:19px; line-height:1.2; }
+.brand-mark{ width:40px; height:40px; flex:none; border-radius:12px; background:var(--accent); display:flex; align-items:center; justify-content:center; }
+.brand:hover .brand-name{ text-decoration:underline; text-underline-offset:3px; }
 
-/* submenu onder een hoofditem (nu: Wolven > Voorspelling). Het uitklapmenu staat 'fixed' en wordt door assets/theme.js onder het
-   item gezet, zodat het ook op een telefoon niet wordt afgeknipt door het scrollende menu. */
-.site-header .nav-item{ position:relative; display:flex; align-items:center; border-radius:9px; flex:none; }
-.site-header .nav-item:hover,
-.site-header .nav-item.open{ background:var(--bar-hover); }
-.site-header .nav-item.active{ background:var(--bar-active); }
-.site-header .nav-item .nav-link,
-.site-header .nav-item .nav-link.active,
-.site-header .nav-item .nav-link:not(.is-soon):not(.active):hover{ background:transparent; }
-.site-header .nav-item .nav-link{ padding-right:4px; }
-.site-header .nav-item.active .nav-link{ color:var(--bar-ink); }
-.site-header .nav-sub-toggle{
-  appearance:none; border:none; background:transparent; cursor:pointer;
-  color:var(--bar-ink-2); font-size:11px; line-height:1; padding:10px 9px 10px 3px; border-radius:0 9px 9px 0;
+.navbar{ flex:1 1 auto; margin:0; }
+.nav-links{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.nav-link{
+  appearance:none; border:0; background:transparent; font:inherit; cursor:pointer; text-decoration:none;
+  display:flex; align-items:center; min-height:44px; padding:0 16px; border-radius:10px;
+  color:var(--ink); font-weight:600; font-size:16px; white-space:nowrap;
 }
-.site-header .nav-item:hover .nav-sub-toggle,
-.site-header .nav-item.active .nav-sub-toggle{ color:var(--bar-ink); }
-.site-header .nav-sub-toggle span{ display:inline-block; transition:transform .15s; }
-.site-header .nav-item.open .nav-sub-toggle span{ transform:rotate(180deg); }
-.site-header .nav-sub-toggle:focus-visible,
-.site-header .nav-sub-link:focus-visible{ outline:2px solid var(--bar-ink); outline-offset:2px; }
-.site-header .nav-sub{
-  position:fixed; z-index:1000; margin:0; padding:6px; list-style:none; min-width:150px;
-  background:var(--bar-bg); border:1px solid var(--bar-border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+.nav-link:hover{ background:var(--tab-bg); }
+.nav-link.active, .nav-item.active > .nav-link{ background:var(--accent-tint); color:var(--accent); font-weight:700; }
+.nav-item{ display:flex; align-items:center; }
+.nav-item .nav-link{ padding-right:6px; border-radius:10px 0 0 10px; }
+.nav-sub-toggle{
+  appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink);
+  font-size:12px; line-height:1; min-height:44px; padding:0 10px 0 4px; border-radius:0 10px 10px 0;
 }
-.site-header .nav-sub[hidden]{ display:none; }
-.site-header .nav-sub-link{
-  display:block; padding:8px 12px; border-radius:7px; white-space:nowrap; text-decoration:none;
-  font-family:Arial, Helvetica, sans-serif; font-weight:600; font-size:13.5px; color:var(--bar-ink-2);
+.nav-item:hover .nav-sub-toggle{ background:var(--tab-bg); }
+.nav-item.active > .nav-sub-toggle{ background:var(--accent-tint); color:var(--accent); }
+.nav-sub-toggle span{ display:inline-block; transition:transform .15s; }
+.nav-item.open .nav-sub-toggle span{ transform:rotate(180deg); }
+.nav-sub{
+  position:fixed; z-index:1000; margin:0; padding:6px; list-style:none; min-width:180px;
+  background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 32px -8px rgba(20,32,26,.28);
 }
-.site-header .nav-sub-link:hover{ background:var(--bar-hover); color:var(--bar-ink); }
-.site-header .nav-sub-link[aria-current="page"]{ background:var(--bar-active); color:var(--bar-ink); }
-@media (max-width:520px){
-  .site-header .nav-item .nav-link{ padding-right:3px; }
-  .site-header .nav-sub-toggle{ padding-right:7px; }
+.nav-sub[hidden]{ display:none; }
+.nav-sub-link{ display:block; padding:12px 14px; border-radius:8px; white-space:nowrap; text-decoration:none; font-weight:600; color:var(--ink); }
+.nav-sub-link:hover{ background:var(--tab-bg); }
+.nav-sub-link[aria-current="page"]{ background:var(--accent-tint); color:var(--accent); font-weight:700; }
+
+.nav-toggle{
+  display:none; margin-left:auto; width:48px; height:48px; flex:none; cursor:pointer;
+  border:1.5px solid var(--border-strong); border-radius:12px; background:var(--surface); color:var(--ink);
+  align-items:center; justify-content:center;
+}
+.nav-toggle .icon-close{ display:none; }
+.site-header.nav-open .nav-toggle .icon-open{ display:none; }
+.site-header.nav-open .nav-toggle .icon-close{ display:block; }
+
+/* telefoon: het menu klapt open onder de balk, de submenu's staan er gewoon in */
+@media (max-width:820px){
+  .site-header-inner{ padding:10px 16px; }
+  .nav-toggle{ display:flex; }
+  .navbar{ display:none; flex-basis:100%; padding:6px 0 10px; border-top:1px solid var(--border); }
+  .site-header.nav-open .navbar{ display:block; }
+  .nav-links{ flex-direction:column; align-items:stretch; gap:2px; }
+  .nav-link{ min-height:48px; }
+  .nav-item{ flex-wrap:wrap; }
+  .nav-item .nav-link{ flex:1; }
+  .nav-sub-toggle{ padding:0 18px 0 12px; }
+  .nav-sub{ position:static; flex-basis:100%; box-shadow:none; border:0; border-left:3px solid var(--border); border-radius:0; margin:0 0 4px 16px; padding:0 0 0 8px; }
 }
 
 /* ---------------------------------------------------------------- voettekst */
 footer.site-footer{
-  display:block;
-  margin:0;
-  padding:0;
-  background:var(--bar-bg);
-  color:var(--bar-muted);
-  border-top:1px solid var(--bar-border);
-  font-size:13px;
-  line-height:1.6;
+  display:block; margin:0; padding:0; background:var(--bar-bg); color:var(--bar-ink-2);
+  font-size:15px; line-height:1.6;
 }
-.site-footer-inner{ max-width:980px; margin:0 auto; padding:38px 20px 24px; display:flex; flex-direction:column; gap:26px; }
-.site-footer a{ color:var(--bar-ink-2); text-decoration:none; }
-.site-footer a:hover{ color:var(--bar-ink); text-decoration:underline; text-underline-offset:3px; }
-.site-footer a:focus-visible{ outline:2px solid var(--bar-ink); outline-offset:2px; border-radius:3px; }
+.site-footer-inner{ max-width:1240px; margin:0 auto; padding:40px 32px 28px; display:flex; flex-direction:column; gap:28px; }
+.site-footer a{ color:var(--bar-ink); text-underline-offset:3px; }
+.site-footer a:hover{ text-decoration:underline; }
+.site-footer :focus-visible{ outline-color:#ffffff; }
 
-.footer-cols{ display:grid; grid-template-columns:1.5fr 1fr 1fr 1.2fr; gap:28px 32px; }
-.footer-col h2{
-  margin:0 0 12px;
-  font-family:Arial, Helvetica, sans-serif;
-  font-size:11px;
-  font-weight:500;
-  letter-spacing:.09em;
-  text-transform:uppercase;
-  color:var(--bar-muted);
-}
-.footer-col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
-.footer-brand .fb-name{ margin:0 0 8px; font-family:Arial, Helvetica, sans-serif; font-weight:600; font-size:19px; line-height:1.2; color:var(--bar-ink); }
-.footer-brand p{ margin:0; max-width:34ch; }
+.footer-cols{ display:grid; grid-template-columns:1.6fr 1fr 1.2fr; gap:28px 40px; }
+.footer-col h2{ margin:0 0 12px; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--bar-muted); }
+.footer-col ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.footer-col li a{ display:inline-block; padding:2px 0; }
+.footer-brand .fb-name{ margin:0 0 8px; font-weight:800; font-size:20px; line-height:1.2; color:var(--bar-ink); }
+.footer-brand p{ margin:0; max-width:36ch; }
 
-.footer-notes{ display:flex; flex-direction:column; gap:6px; padding-top:22px; border-top:1px solid var(--bar-border); font-size:12px; }
+.footer-notes{ display:flex; flex-direction:column; gap:6px; padding-top:22px; border-top:1px solid var(--bar-border); font-size:14px; }
 .footer-notes > div:empty{ display:none; }
 
 .footer-bottom{
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:space-between;
-  gap:6px 28px;
-  padding-top:22px;
-  padding-right:60px; /* ruimte voor de knop "naar boven", die rechtsonder over de pagina zweeft */
-  border-top:1px solid var(--bar-border);
-  font-size:12px;
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 28px;
+  padding-top:22px; padding-right:60px; /* ruimte voor de knop "naar boven", die rechtsonder over de pagina zweeft */
+  border-top:1px solid var(--bar-border); font-size:14px; color:var(--bar-muted);
 }
 
 @media (max-width:760px){
   .footer-cols{ grid-template-columns:1fr 1fr; }
   .footer-brand{ grid-column:1 / -1; }
-  .footer-col:last-child{ grid-column:1 / -1; } /* "Over de site" heeft lange links: de volle breedte */
-  .site-footer-inner{ padding-top:30px; }
+  .footer-col:last-child{ grid-column:1 / -1; }
+  .site-footer-inner{ padding:32px 16px 24px; }
 }

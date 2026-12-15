@@ -31,7 +31,6 @@ PAGES = [
     ('overig',  'overig.html',  ['data/overig-data.js']),
     ('voorspelling', 'voorspelling.html', ['data/wolven-data.js']),
     ('over',    'over.html',    []),
-    ('melden',  'melden.html',  []),
 ]
 
 

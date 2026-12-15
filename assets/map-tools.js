@@ -19,10 +19,10 @@
   if (!WDK || !L) return;
 
   var TYPE_META = {
-    zichtmelding: { label:'Zichtmelding',  color:'var(--s-zicht)' },
-    aanval:       { label:'Aanval op vee', color:'var(--s-aanval)' },
-    jonkies:      { label:'Met jonkies',   color:'var(--pal-4)' },
-    overig:       { label:'Overig',        color:'var(--s-overig)' }
+    zichtmelding: { label:'Zichtmelding',  color:'var(--s-zicht)',   shape:'sw-zicht' },
+    aanval:       { label:'Aanval op vee', color:'var(--s-aanval)',  shape:'sw-aanval' },
+    jonkies:      { label:'Met jonkies',   color:'var(--s-jonkies)', shape:'sw-jonkies' },
+    overig:       { label:'Overig',        color:'var(--s-overig)',  shape:'sw-overig' }
   };
   var PLAY_MS = 1000; // duur per maand bij afspelen
 
@@ -154,14 +154,14 @@
           '<span class="wdk-label">Soort</span>' +
           o.species.map(function(s){
             return '<button type="button" class="wdk-chip" data-species="' + s.key + '" aria-pressed="true">' +
-              '<span class="swatch" style="background:' + s.color + '"></span>' + WDK.esc(s.label) + '</button>';
+              '<span aria-hidden="true">' + (s.emoji || '') + '</span>' + WDK.esc(s.label) + '</button>';
           }).join('') +
         '</div>' : '') +
       (types.length ? '<div class="wdk-row" role="group" aria-label="Filter op soort melding">' +
         '<span class="wdk-label">Type</span>' +
         types.map(function(t){
           return '<button type="button" class="wdk-chip" data-type="' + t + '" aria-pressed="true">' +
-            '<span class="swatch" style="background:' + TYPE_META[t].color + '"></span>' + TYPE_META[t].label + '</button>';
+            '<span class="swatch ' + TYPE_META[t].shape + '" aria-hidden="true"></span>' + TYPE_META[t].label + '</button>';
         }).join('') +
       '</div>' : '') +
       '<div class="wdk-row">' +
@@ -353,7 +353,7 @@
   // gemeente liggen (item.g) samen zolang het zoomniveau lager is dan CLUSTER.gemeenteZoom, hoe ver ze ook uit elkaar staan.
   // Vanaf CLUSTER.noClusterZoom staat elk bolletje los. De berekening (clusterPoints) heeft geen Leaflet nodig.
   var CLUSTER = { maxKm:5, maxPx:60, noClusterZoom:16, gemeenteZoom:10 };
-  var MIXED_COLOR = '#6b6b66'; // cluster met bolletjes van verschillende kleur (bv. meerdere diersoorten op de homepage)
+  var MIXED_COLOR = '#3f4a43'; // cluster met bolletjes van verschillende kleur (bv. meerdere diersoorten op de homepage)
   var DOM_RANK = { aanval:0, jonkies:1, zichtmelding:2, overig:3 }; // welke soort melding de kleur van een cluster bepaalt
 
   function mercator(lat, lon, z){ // wereldpixels bij zoom z (tegels van 256 px), zoals Leaflet ze gebruikt
@@ -452,7 +452,7 @@
         var d = Math.max(16, Math.min(34, 13 + 3.2 * Math.sqrt(c.w))), size = Math.round(d * 2);
         var title = c.w + ' meldingen ' + (c.g ? 'in gemeente ' + c.g : 'op ' + c.items.length + ' plekken') + '. Klik om in te zoomen.';
         var icon = L.divIcon({ className:'wdk-cluster-icon', iconSize:[size, size],
-          html:'<div class="wdk-cluster" style="--c:' + color + '"><span>' + c.w + '</span></div>' });
+          html:'<div class="wdk-cluster' + (color === 'var(--s-jonkies)' ? ' is-light' : '') + '" style="--c:' + color + '"><span>' + c.w + '</span></div>' });
         var mk = L.marker([c.lat, c.lon], { icon:icon, title:title, alt:title, keyboard:true }).addTo(self._extra);
         mk.on('click', function(){ self._zoomInto(c); });
         if (c.items.some(function(it){ return it.id === self._halo; })) self._ring(c.lat, c.lon, d, color);

@@ -1,0 +1,64 @@
+/* Wilde Dieren in Kaart: de kleuren, het lettertype en de basis van de stijl, op één plek.
+   De site is altijd licht (geen licht/donker-schakelaar). Alle kleuren zijn getoetst op deze ondergrond:
+   tekst haalt minstens 4,5 : 1, randen van velden en knoppen minstens 3 : 1.
+   Elk type melding heeft behalve een kleur ook een eigen vorm en een naam; kleur alleen is nooit de enige aanwijzing. */
+:root{
+  color-scheme: light;
+
+  /* letter: Atkinson Hyperlegible Next (zodra het bestand in assets/fonts staat), anders het lettertype van het apparaat */
+  --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* vlakken en tekst */
+  --bg:#f6f5f0;            /* papier */
+  --surface:#ffffff;       /* kaarten, velden */
+  --map-surface:#f0f2e8;   /* kaartachtergrond (land) */
+  --ink:#14201a;           /* tekst: 15,4 : 1 op papier */
+  --ink-2:#3f4a43;         /* ondersteunende tekst: 8,5 : 1 */
+  --muted:#58645c;         /* hulpteksten: 5,7 : 1 */
+  --border:#d9dbd2;        /* scheidingslijnen (decoratief) */
+  --border-strong:#6b766f; /* randen van velden en knoppen: 4,7 : 1 */
+  --grid:#e4e6de;
+  --land:#e9eee0;
+  --water:#cfe0ea;
+  --tab-bg:#ecede6;
+
+  /* huiskleur: Veluwe-groen */
+  --accent:#1b4d3e;        /* hoofdknop, accenten: wit erop 9,6 : 1 */
+  --accent-ink:#ffffff;
+  --accent-tint:#e3eee8;
+  --focus:#1d4ed8;         /* toetsenbord-focus: 6,7 : 1 op wit */
+
+  /* soorten melding: vlak (kaart, legenda), tekst (op wit) en tint (achtergrond van een label) */
+  --s-zicht:#1f5fbf;   --t-zicht:#1f5fbf;   --tint-zicht:#e6eefa;      /* cirkel */
+  --s-aanval:#c2410c;  --t-aanval:#b93c0a;  --tint-aanval:#fbebe3;     /* ruit */
+  --s-jonkies:#f2b318; --t-jonkies:#7a5000; --tint-jonkies:#fcf1d4;    /* driehoek (met donkere rand) */
+  --s-overig:#0f766e;  --t-overig:#0f766e;  --tint-overig:#e0f2ef;     /* vierkant */
+
+  /* palet voor grafieken en diersoorten */
+  --pal-1:#1f5fbf;
+  --pal-2:#c2410c;
+  --pal-3:#0f766e;
+  --pal-4:#f2b318;
+  --pal-5:#b4457a;
+  --pal-6:#3f7d20;
+  --pal-7:#5b3fa6;
+  --species-zwijn:#8a5a2b;
+  --species-hert:#5f7a1e;
+
+  --shadow: 0 1px 2px rgba(20,32,26,.06), 0 8px 24px -12px rgba(20,32,26,.18);
+
+  /* menubalk en voettekst (komen in een volgende stap in het nieuwe ontwerp) */
+  --bar-bg:#14201a;
+  --bar-ink:#f6f5f0;
+  --bar-ink-2:#c9d3cc;
+  --bar-muted:#9aa89f;
+  --bar-border:rgba(255,255,255,.16);
+  --bar-hover:rgba(255,255,255,.10);
+  --bar-active:rgba(255,255,255,.18);
+}
+
+/* toetsenbord-focus: overal duidelijk zichtbaar, nooit weggehaald */
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+/* de pagina's gebruiken allemaal hetzelfde lettertype */
+body{ font-family:var(--font); }

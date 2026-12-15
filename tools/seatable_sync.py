@@ -853,12 +853,8 @@ def render_home_page(root, species_data, warn):
     if recent:
         rows = []
         for e in recent:
-            if e['ty'] == 'zichtmelding':
-                type_class = ' class="rt-type-zicht"'
-            elif e['ty'] == 'aanval':
-                type_class = ' class="rt-type-aanval"'
-            else:
-                type_class = ''
+            # vorm + kleur per type, zie assets/home.css; gelijk aan typeClass in assets/home-stats.js
+            type_class = ' class="rt-type-%s"' % {'zichtmelding': 'zicht', 'aanval': 'aanval', 'jonkies': 'jonkies'}.get(e['ty'], 'overig')
             when = stat_fmt_date(e['d']) + (', ' + e['tm'] if e.get('tm') else '')
             dier = stat_esc(e.get('diersoort') or e['species']['label'])
             rows.append(

@@ -1,25 +1,17 @@
-// Licht/donker-knop (gedeeld door alle pagina's). De keuze wordt per bezoeker onthouden; de kleine inline-code in <head> van elke pagina zet hem
-// bij het laden meteen, zodat er geen flits is.
+// Menubalk (gedeeld door alle pagina's): menuknop op een telefoon, de actieve knop scrolt naar boven en de submenu's klappen uit.
 (function(){
-  // ---- theme toggle (light/dark), persisted per-viewer ----
-  var THEME_KEY = 'wolvenkaart-theme';
-  var themeToggle = document.getElementById('themeToggle');
-  function currentTheme(){
-    var explicit = document.documentElement.getAttribute('data-theme');
-    if (explicit === 'dark' || explicit === 'light') return explicit;
-    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  // ---- telefoon: de menuknop klapt het menu open en dicht ----
+  var header = document.querySelector('.site-header'), navToggle = document.getElementById('navToggle');
+  function setMenu(on){
+    if (!header || !navToggle) return;
+    header.classList.toggle('nav-open', on);
+    navToggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+    navToggle.setAttribute('aria-label', on ? 'Menu sluiten' : 'Menu');
   }
-  function applyTheme(t){
-    document.documentElement.setAttribute('data-theme', t);
-    try { localStorage.setItem(THEME_KEY, t); } catch(e){}
-    themeToggle.setAttribute('aria-label', t === 'dark' ? 'Zet lichte modus aan' : 'Zet donkere modus aan');
-  }
-  if (themeToggle){
-    // don't force an explicit attribute on load (that would stop the page from
-    // following live OS theme changes) — only set one once the viewer actually toggles
-    themeToggle.setAttribute('aria-label', currentTheme() === 'dark' ? 'Zet lichte modus aan' : 'Zet donkere modus aan');
-    themeToggle.addEventListener('click', function(){
-      applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+  if (navToggle){
+    navToggle.addEventListener('click', function(e){ e.stopPropagation(); setMenu(!header.classList.contains('nav-open')); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && header.classList.contains('nav-open')){ setMenu(false); navToggle.focus(); }
     });
   }
 

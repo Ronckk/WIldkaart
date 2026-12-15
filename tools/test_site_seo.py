@@ -7,6 +7,7 @@ Draai:  python3 tools/test_site_seo.py
 """
 import datetime
 import json
+import os
 import re
 import sys
 import unittest
@@ -15,7 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = 'https://wildkaart.rlode.nl/'
-INDEXABLE = {'index.html': '', 'wolven.html': 'wolven', 'zwijnen.html': 'zwijnen', 'herten.html': 'herten', 'overig.html': 'overig', 'voorspelling.html': 'voorspelling', 'over.html': 'over', 'melden.html': 'melden'}
+# De meldpagina is bewust verborgen: geen link ernaar, niet in de sitemap, noindex. Het adres is niet te raden.
+HIDDEN = 'melden-9b34b8ed9b.html'
+INDEXABLE = {'index.html': '', 'wolven.html': 'wolven', 'zwijnen.html': 'zwijnen', 'herten.html': 'herten', 'overig.html': 'overig', 'voorspelling.html': 'voorspelling', 'over.html': 'over'}
 
 
 NOINDEX = []     # pagina's die in menu en publicatie staan maar (nog) niet voor zoekmachines bedoeld zijn
@@ -95,14 +98,13 @@ class SeoTest(unittest.TestCase):
         self.assertNotRegex(r, r'(?m)^Disallow:\s*/\s*$')
 
     def test_internal_links_and_anchors_exist(self):
-        pages = {'', 'wolven', 'zwijnen', 'overig', 'over', 'melden', 'voorspelling'}
+        pages = {'', 'wolven', 'zwijnen', 'overig', 'over', 'voorspelling'}
         over_ids = set(re.findall(r'id="([^"]+)"', read('over.html')))
         scripts = sorted(str(f.relative_to(ROOT)) for f in (ROOT / 'assets').glob('*.js'))
         for name in list(INDEXABLE) + ['404.html'] + scripts:
             text = read(name)
-            for href in re.findall(r'href="((?:\./|wolven|zwijnen|overig|over|melden|voorspelling)[^"]*)"', text.replace('\\"', '"')):
+            for href in re.findall(r'href="((?:\./|wolven|zwijnen|overig|over|voorspelling)[^"]*)"', text.replace('\\"', '"')):
                 path, _, frag = href.partition('#')
-                path = path.partition('?')[0]     # 'melden?type=aanval' is de pagina 'melden'
                 with self.subTest(page=name, href=href):
                     self.assertIn(path.replace('./', ''), pages)
                     if path == 'over' and frag:
@@ -118,14 +120,26 @@ class SeoTest(unittest.TestCase):
         for f in list(INDEXABLE) + ['404.html', 'robots.txt', 'sitemap.xml', 'assets/og-image.png']:
             self.assertTrue((ROOT / f).exists(), f)
 
-    def test_report_buttons_lead_to_the_map_page_and_use_columns_the_sync_reads(self):
+    def test_hidden_report_page_is_published_but_not_findable(self):
+        page, wf = read(HIDDEN), read('.github/workflows/site.yml')
+        self.assertIn(HIDDEN, wf, 'de verborgen meldpagina moet wel gepubliceerd worden')
+        self.assertIn('noindex', meta(page, 'name', 'robots'))
+        self.assertNotIn('rel="canonical"', page)
+        slug = HIDDEN[:-len('.html')]
+        self.assertRegex(slug, r'^melden-[0-9a-f]{10}$', 'het adres moet onraadbaar blijven')
+        for name in ['sitemap.xml', 'robots.txt'] + [p for p in os.listdir(ROOT) if p.endswith('.html') and p != HIDDEN]:
+            self.assertNotIn(slug, read(name), name + ' mag niet naar de verborgen pagina verwijzen')
+        for js in (ROOT / 'assets').glob('*.js'):
+            self.assertNotIn(slug, js.read_text(encoding='utf-8'), js.name)
+        self.assertNotIn('melden?', ''.join(read(p) for p in INDEXABLE), 'geen publieke meldlinks op de site')
+        self.assertNotIn('reportCta', ''.join(read(p) for p in INDEXABLE))
+
+    def test_hidden_page_uses_the_forms_and_columns_the_sync_reads(self):
         js = read('assets/site.js')
         forms = dict(re.findall(r"(zichtmelding|aanval):\s*\{[^}]*?url:'([^']+)'", js))
         self.assertEqual(set(forms), {'zichtmelding', 'aanval'})
-        for key in forms:
-            self.assertIn("page:'melden?type=%s'" % key, js)
         # zonder JavaScript staan de directe formulierlinks in de <noscript> van de meldpagina: die horen bij dezelfde formulieren
-        noscript = re.search(r'<noscript>(.*?)</noscript>', read('melden.html'), re.S).group(1)
+        noscript = re.search(r'<noscript>(.*?)</noscript>', read(HIDDEN), re.S).group(1)
         self.assertEqual(set(re.findall(r'href="(https://cloud\.seatable\.io/dtable/forms/[^"]+)"', noscript)), set(forms.values()))
         # de kolommen die de kaartpagina invult moeten dezelfde zijn als die de sync leest
         lat, lon = re.search(r"PREFILL = \{ lat:'([^']+)', lon:'([^']+)' \}", js).groups()
@@ -138,6 +152,52 @@ class SeoTest(unittest.TestCase):
         name = 'google3490471582df8f40.html'
         self.assertEqual(read(name).strip(), 'google-site-verification: ' + name)
         self.assertIn(name, read('.github/workflows/site.yml'), 'de publicatie moet het verificatiebestand meenemen')
+
+    def test_site_is_one_light_theme_with_the_colours_in_one_place(self):
+        """Geen licht/donker-schakelaar; alle kleurdefinities staan in assets/tokens.css en nergens anders."""
+        css = {f: read('assets/' + f) for f in os.listdir(ROOT / 'assets') if f.endswith('.css')}
+        self.assertIn('tokens.css', css)
+        for name, text in css.items():
+            with self.subTest(css=name):
+                for gone in ('prefers-color-scheme', 'data-theme', 'theme-toggle', 'icon-moon'):
+                    self.assertNotIn(gone, text)
+                if name != 'tokens.css':
+                    self.assertNotRegex(text, r'(?m)^\s*--[a-z0-9-]+\s*:', name + ' mag geen eigen kleurvariabelen definiëren')
+        self.assertFalse((ROOT / 'assets' / 'species.css').exists(), 'species.css is opgegaan in base.css')
+        for page in list(INDEXABLE) + ['404.html', HIDDEN]:
+            s = read(page)
+            with self.subTest(page=page):
+                self.assertNotIn('themeToggle', s)
+                self.assertNotIn('wolvenkaart-theme', s)
+                self.assertNotIn('prefers-color-scheme', s)
+                self.assertLess(s.index('assets/tokens.css'), s.index('assets/base.css'), 'tokens.css moet vóór base.css')
+                self.assertLess(s.index('assets/base.css'), s.index('assets/shell.css'))
+
+    def test_every_page_has_a_skip_link_a_main_landmark_and_a_menu_button(self):
+        for page in list(INDEXABLE) + ['404.html', HIDDEN]:
+            s = read(page)
+            with self.subTest(page=page):
+                self.assertIn('<a class="skip-link" href="#main">Ga naar de inhoud</a>', s)
+                self.assertEqual(s.count('<main class="page" id="main">'), 1)
+                self.assertIn('id="navToggle"', s)
+                self.assertIn('aria-controls="siteNav"', s)
+                self.assertIn('assets/nav.js', s)
+
+    def test_report_types_have_a_shape_not_only_a_colour(self):
+        """Kleur is nooit de enige aanwijzing: elk type melding heeft een vorm in legenda, filter, kaart en lijst."""
+        for page in list(INDEXABLE) + ['404.html']:
+            self.assertNotRegex(read(page), r'class="swatch" style="background:var\(--(s-|pal-4)', page + ': legenda zonder vorm')
+        base = read('assets/base.css')
+        for cls in ('sw-zicht', 'sw-aanval', 'sw-jonkies', 'sw-overig'):
+            self.assertIn('.' + cls, base)
+        self.assertIn('rt-type-jonkies', read('assets/home.css'))
+        base_js = read('assets/map-base.js')
+        for shape in ('circle', 'diamond', 'triangle', 'square'):
+            self.assertIn(shape, base_js)
+        # de lijst op de homepage wordt ook door de sync vooraf geschreven: dezelfde klassen als home-stats.js
+        sync = read('tools/seatable_sync.py')
+        self.assertIn("'jonkies': 'jonkies'", sync)
+        self.assertIn("rt-type-' + ({ zichtmelding:'zicht', aanval:'aanval', jonkies:'jonkies' }", read('assets/home-stats.js'))
 
     def test_menu_and_footer_match_the_shared_template(self):
         import subprocess, sys

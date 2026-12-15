@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>(function(){try{var t=localStorage.getItem('wolvenkaart-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 <title>Wolvenmeldingen Nederland op de kaart | Wilde Dieren in Kaart</title>
 <meta name="description" content="Gecontroleerde wolvenmeldingen in heel Nederland: zichtmeldingen en aanvallen op vee op de kaart, met filter per periode, statistieken en een weekverwachting.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -22,23 +21,26 @@
 <meta name="twitter:title" content="Wolvenmeldingen Nederland op de kaart | Wilde Dieren in Kaart">
 <meta name="twitter:description" content="Gecontroleerde wolvenmeldingen in heel Nederland: zichtmeldingen en aanvallen op vee op de kaart, met filter per periode, statistieken en een weekverwachting.">
 <meta name="twitter:image" content="https://wildkaart.rlode.nl/assets/og-image.png">
-<meta name="theme-color" content="#f5f5f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5f0">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Wolvenmeldingen in Nederland", "url": "https://wildkaart.rlode.nl/wolven", "inLanguage": "nl", "isPartOf": {"@type": "WebSite", "name": "Wilde Dieren in Kaart", "url": "https://wildkaart.rlode.nl/", "inLanguage": "nl"}, "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wildkaart.rlode.nl/"}, {"@type": "ListItem", "position": 2, "name": "Wolven", "item": "https://wildkaart.rlode.nl/wolven"}]}}</script>
 <link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin>
+<link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/map-tools.css">
 <link rel="stylesheet" href="assets/shell.css">
-<link rel="stylesheet" href="assets/species.css">
 </head>
 <body>
 <!-- shell:nav -->
+<a class="skip-link" href="#main">Ga naar de inhoud</a>
 <header class="site-header"><div class="site-header-inner">
-  <nav class="navbar" aria-label="Hoofdmenu">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="brand-name">Wilde Dieren in Kaart</span></a>
+  <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <nav class="navbar" id="siteNav" aria-label="Hoofdmenu">
     <div class="nav-links">
       <a href="./" class="nav-link">Home</a>
       <div class="nav-item has-sub active">
@@ -52,13 +54,10 @@
       <a href="herten" class="nav-link">Herten</a>
       <a href="overig" class="nav-link">Overig</a>
     </div>
-    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Wissel tussen licht en donker">
-      <span class="icon-sun">&#9728;&#65039;</span><span class="icon-moon">&#127769;</span>
-    </button>
   </nav>
 </div></header>
 <!-- /shell:nav -->
-<main class="page">
+<main class="page" id="main">
   <header class="hero">
     <p class="eyebrow">Meldingen van bezoekers &middot; Nederland</p>
     <h1>Wolvenmeldingen in Nederland</h1>
@@ -75,12 +74,12 @@
 
   <section class="map-card">
     <div class="map-search">
-      <input type="text" id="placeSearch" class="search-input" placeholder="Zoek een plaats&hellip; (bv. Putten, Assen)" autocomplete="off" aria-label="Zoek een plaats op de kaart">
+      <input type="text" id="placeSearch" class="search-input" placeholder="Zoek een plaats&hellip;" autocomplete="off" aria-label="Zoek een plaats op de kaart">
       <div class="search-results" id="searchResults" hidden></div>
     </div>
     <div id="explorer"></div>
     <div class="map-wrap">
-      <div id="map" role="img" aria-label="Kaart met wolvenmeldingen in Nederland"></div>
+      <div id="map" role="region" aria-label="Kaart met wolvenmeldingen in Nederland. Bedien de kaart met de zoekbalk, de knoppen of met Tab en Enter op een stip."></div>
       <div class="zoom-controls">
         <button type="button" id="zoomIn" aria-label="Inzoomen">+</button>
         <button type="button" id="zoomOut" aria-label="Uitzoomen">&minus;</button>
@@ -89,14 +88,13 @@
     </div>
     <div class="map-foot">
       <div class="legend">
-        <div class="legend-group"><span class="swatch" style="background:var(--s-zicht)"></span>Zichtmelding</div>
-        <div class="legend-group"><span class="swatch" style="background:var(--s-aanval)"></span>Aanval op vee</div>
-        <div class="legend-group"><span class="swatch" style="background:var(--s-overig)"></span>Overig (schurft / aanrijding)</div>
+        <div class="legend-group"><span class="swatch sw-zicht" aria-hidden="true"></span>Zichtmelding</div>
+        <div class="legend-group"><span class="swatch sw-aanval" aria-hidden="true"></span>Aanval op vee</div>
+        <div class="legend-group"><span class="swatch sw-overig" aria-hidden="true"></span>Overig (schurft / aanrijding)</div>
       </div>
     </div>
   </section>
 
-  <section class="animal-card" id="reportCta"></section>
 
   <section class="animal-card">
     <h2 class="card-title">Meldingen per maand</h2>
@@ -135,13 +133,6 @@
           <li><a href="overig">Overig</a></li>
         </ul>
       </nav>
-      <nav class="footer-col" aria-label="Melden">
-        <h2>Melden</h2>
-        <ul>
-          <li><a href="melden?type=zichtmelding">Meld een zichtmelding</a></li>
-          <li><a href="melden?type=aanval">Meld een aanval op vee</a></li>
-        </ul>
-      </nav>
       <nav class="footer-col" aria-label="Over de site">
         <h2>Over de site</h2>
         <ul>
@@ -170,10 +161,9 @@
 <script src="assets/vendor/leaflet/leaflet.js"></script>
 <script src="assets/map-base.js"></script>
 <script src="assets/map-tools.js"></script>
-<script src="assets/theme.js"></script>
+<script src="assets/nav.js"></script>
 <script src="assets/wolven-page.js"></script>
 
 <script src="assets/back-to-top.js"></script>
-<script>if (window.WDK) WDK.renderReportCta(document.getElementById('reportCta'), { species:'wolf' });</script>
 </body>
 </html>

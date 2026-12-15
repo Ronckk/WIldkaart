@@ -3,16 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>(function(){try{var t=localStorage.getItem('wolvenkaart-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
 <title>Hertenmeldingen Veluwe op de kaart | Wilde Dieren in Kaart</title>
-<meta name="description" content="Gecontroleerde hertenmeldingen op de Veluwe op de kaart, met een overzicht van recente meldingen en filters per periode. Meld zelf een hert.">
+<meta name="description" content="Gecontroleerde hertenmeldingen op de Veluwe op de kaart, met een overzicht van recente meldingen en filters per periode..">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://wildkaart.rlode.nl/herten">
 <meta property="og:url" content="https://wildkaart.rlode.nl/herten">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wilde Dieren in Kaart">
 <meta property="og:title" content="Hertenmeldingen Veluwe op de kaart | Wilde Dieren in Kaart">
-<meta property="og:description" content="Gecontroleerde hertenmeldingen op de Veluwe op de kaart, met een overzicht van recente meldingen en filters per periode. Meld zelf een hert.">
+<meta property="og:description" content="Gecontroleerde hertenmeldingen op de Veluwe op de kaart, met een overzicht van recente meldingen en filters per periode..">
 <meta property="og:image" content="https://wildkaart.rlode.nl/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,25 +19,28 @@
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hertenmeldingen Veluwe op de kaart | Wilde Dieren in Kaart">
-<meta name="twitter:description" content="Gecontroleerde hertenmeldingen op de Veluwe op de kaart, met een overzicht van recente meldingen en filters per periode. Meld zelf een hert.">
+<meta name="twitter:description" content="Gecontroleerde hertenmeldingen op de Veluwe op de kaart, met een overzicht van recente meldingen en filters per periode..">
 <meta name="twitter:image" content="https://wildkaart.rlode.nl/assets/og-image.png">
-<meta name="theme-color" content="#f5f5f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f5f0">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Hertenmeldingen op de Veluwe", "url": "https://wildkaart.rlode.nl/herten", "inLanguage": "nl", "isPartOf": {"@type": "WebSite", "name": "Wilde Dieren in Kaart", "url": "https://wildkaart.rlode.nl/", "inLanguage": "nl"}, "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://wildkaart.rlode.nl/"}, {"@type": "ListItem", "position": 2, "name": "Herten", "item": "https://wildkaart.rlode.nl/herten"}]}}</script>
 <link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin>
+<link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/map-tools.css">
 <link rel="stylesheet" href="assets/shell.css">
-<link rel="stylesheet" href="assets/species.css">
 </head>
 <body>
 <!-- shell:nav -->
+<a class="skip-link" href="#main">Ga naar de inhoud</a>
 <header class="site-header"><div class="site-header-inner">
-  <nav class="navbar" aria-label="Hoofdmenu">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="brand-name">Wilde Dieren in Kaart</span></a>
+  <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <nav class="navbar" id="siteNav" aria-label="Hoofdmenu">
     <div class="nav-links">
       <a href="./" class="nav-link">Home</a>
       <div class="nav-item has-sub">
@@ -52,13 +54,10 @@
       <button type="button" class="nav-link active" aria-current="page">Herten</button>
       <a href="overig" class="nav-link">Overig</a>
     </div>
-    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Wissel tussen licht en donker">
-      <span class="icon-sun">&#9728;&#65039;</span><span class="icon-moon">&#127769;</span>
-    </button>
   </nav>
 </div></header>
 <!-- /shell:nav -->
-<main class="page">
+<main class="page" id="main">
   <header class="hero">
     <p class="eyebrow">Meldingen van bezoekers &middot; Veluwe</p>
     <h1>Hertenmeldingen op de Veluwe</h1>
@@ -76,7 +75,7 @@
     </div>
     <div id="explorer"></div>
     <div class="map-wrap">
-      <div id="map" role="img" aria-label="Kaart met hertenmeldingen op de Veluwe"></div>
+      <div id="map" role="region" aria-label="Kaart met hertenmeldingen op de Veluwe. Bedien de kaart met de zoekbalk, de knoppen of met Tab en Enter op een stip."></div>
       <div class="zoom-controls">
         <button type="button" id="zoomIn" aria-label="Inzoomen">+</button>
         <button type="button" id="zoomOut" aria-label="Uitzoomen">&minus;</button>
@@ -85,14 +84,13 @@
     </div>
     <div class="map-foot">
       <div class="legend">
-        <div class="legend-group"><span class="swatch" style="background:var(--s-zicht)"></span>Zichtmelding</div>
-        <div class="legend-group"><span class="swatch" style="background:var(--pal-4)"></span>Met jonkies gezien</div>
-        <div class="legend-group"><span class="swatch" style="background:var(--s-overig)"></span>Overig (schade / aanrijding)</div>
+        <div class="legend-group"><span class="swatch sw-zicht" aria-hidden="true"></span>Zichtmelding</div>
+        <div class="legend-group"><span class="swatch sw-jonkies" aria-hidden="true"></span>Met jonkies gezien</div>
+        <div class="legend-group"><span class="swatch sw-overig" aria-hidden="true"></span>Overig (schade / aanrijding)</div>
       </div>
     </div>
   </section>
 
-  <section class="animal-card" id="reportCta"></section>
 
   <section class="animal-card" id="forecastCard"></section>
 
@@ -113,13 +111,6 @@
           <li><a href="zwijnen">Zwijnen</a></li>
           <li><a href="herten">Herten</a></li>
           <li><a href="overig">Overig</a></li>
-        </ul>
-      </nav>
-      <nav class="footer-col" aria-label="Melden">
-        <h2>Melden</h2>
-        <ul>
-          <li><a href="melden?type=zichtmelding">Meld een zichtmelding</a></li>
-          <li><a href="melden?type=aanval">Meld een aanval op vee</a></li>
         </ul>
       </nav>
       <nav class="footer-col" aria-label="Over de site">
@@ -148,9 +139,8 @@
 <script src="assets/vendor/leaflet/leaflet.js"></script>
 <script src="assets/map-base.js"></script>
 <script src="assets/map-tools.js"></script>
-<script src="assets/theme.js"></script>
+<script src="assets/nav.js"></script>
 <script src="assets/herten-page.js"></script>
 
-<script>if (window.WDK) WDK.renderReportCta(document.getElementById('reportCta'), { species:'hert' });</script>
 </body>
 </html>

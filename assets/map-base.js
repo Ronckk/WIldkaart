@@ -1,9 +1,9 @@
 /* Wilde Dieren in Kaart — gedeelde kaartonderdelen
  *
  * Wat alle kaartpagina's (home, wolven, zwijnen, overig, melden) samen doen, één keer:
- *  - WDK.baseMap        de kaart zelf: Leaflet met kaarttegels die meegaan met licht/donker, de zoomknoppen en het formaat
+ *  - WDK.baseMap        de kaart zelf: Leaflet met lichte kaarttegels, de zoomknoppen en het formaat
  *  - WDK.mountSearch    zoekbalk met een lijst resultaten (direct of via een dienst als PDOK)
- *  - WDK.placeMarkers   de bolletjes van een lijst plaatsen (grootte naar aantal, kleur, popup), klaar voor WDK.clusterLayer
+ *  - WDK.placeMarkers   de stippen van een lijst plaatsen (vorm naar type, grootte naar aantal, kleur, popup), klaar voor WDK.clusterLayer
  *  - WDK.revealMap      scrolt de kaart in beeld als je hem niet (helemaal) ziet
  * De pagina's houden alleen over wat bij hen hoort: cijfers, popups, kleuren en welke plaatsen er zijn.
  */
@@ -13,28 +13,19 @@
   if (!WDK || !L) return;
 
   var LIGHT_TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_3pk1_1_4be88f8eb009c48504d37519';
-  var DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_3pk1_1_4be88f8eb009c48504d37519';
   var TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>-bijdragers &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
-
-  function currentMapTheme(){
-    var explicit = document.documentElement.getAttribute('data-theme');
-    if (explicit === 'dark' || explicit === 'light') return explicit;
-    return (root.matchMedia && root.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-  }
 
   // id: het element voor de kaart. o: { center:[lat, lon], zoom, buttons? }
   // buttons: ids van de zoomknoppen ({ in, out, reset }, standaard zoomIn/zoomOut/zoomReset); ontbreekt een knop op de pagina, dan slaan we hem over.
   WDK.baseMap = function(id, o){
-    var map = L.map(id, { zoomControl:false, scrollWheelZoom:true }).setView(o.center, o.zoom);
-    var tileLayer = L.tileLayer(currentMapTheme() === 'dark' ? DARK_TILES : LIGHT_TILES, {
+    var calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);   // geen vliegende kaart voor wie dat niet wil
+    var map = L.map(id, { zoomControl:false, scrollWheelZoom:true, zoomAnimation:!calm, markerZoomAnimation:!calm, fadeAnimation:!calm }).setView(o.center, o.zoom);
+    if (calm) map.flyTo = function(ll, z){ return this.setView(ll, z === undefined ? this.getZoom() : z, { animate:false }); };
+    var tileLayer = L.tileLayer(LIGHT_TILES, {
       maxZoom: 20,
       subdomains: 'abcd',
       attribution: TILE_ATTR
     }).addTo(map);
-    function syncTiles(){ tileLayer.setUrl(currentMapTheme() === 'dark' ? DARK_TILES : LIGHT_TILES); }
-    var themeToggleBtn = document.getElementById('themeToggle');
-    if (themeToggleBtn) themeToggleBtn.addEventListener('click', function(){ setTimeout(syncTiles, 0); });
-    if (root.matchMedia) root.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTiles);
     root.addEventListener('resize', function(){ map.invalidateSize(); });
 
     var ids = o.buttons || { 'in':'zoomIn', out:'zoomOut', reset:'zoomReset' };
@@ -118,27 +109,39 @@
     return { hide:function(){ box.hidden = true; } };
   };
 
-  // Bolletjes voor een lijst plaatsen (uit WDK.load/applyFilter). o: {
-  //   color(b)              kleur van het bolletje van plaats b
+  // Elk type melding heeft een eigen vorm (naast de kleur, voor kleurenblinden): cirkel = zichtmelding, ruit = aanval,
+  // driehoek = jonkies, vierkant = overig. De vorm volgt het belangrijkste type van de plaats (b.dom).
+  var SHAPE = { zichtmelding:'circle', aanval:'diamond', jonkies:'triangle', overig:'square' };
+  var SHAPE_SVG = {
+    circle:   '<circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="2"/>',
+    diamond:  '<path d="M12 1.5L22.5 12L12 22.5L1.5 12Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>',
+    triangle: '<path d="M12 2.5L22 21H2Z" stroke="#14201a" stroke-width="1.8" stroke-linejoin="round"/>',
+    square:   '<rect x="3" y="3" width="18" height="18" rx="2" stroke="#fff" stroke-width="2"/>'
+  };
+  WDK.markerShape = function(dom){ return SHAPE[dom] || 'circle'; };
+
+  // Stippen voor een lijst plaatsen (uit WDK.load/applyFilter). o: {
+  //   color(b)              kleur van de stip van plaats b
   //   popup(b)              html van de popup
-  //   radius:[klein, groot] straal in pixels voor de kleinste en de drukste plaats (standaard 6 en 26)
-  //   weight                dikte van de rand (standaard 1.4)
+  //   label(b)              tekst voor schermlezers en de tooltip (standaard: plaatsnaam en aantal meldingen)
+  //   radius:[klein, groot] halve breedte in pixels voor de kleinste en de drukste plaats (standaard 8 en 20)
   //   id(b)                 sleutel van de plaats (standaard b.id)
   // }
   // -> { items, latest, latestId }: `items` geef je aan WDK.clusterLayer(...).setItems; `latest` is de plaats met de nieuwste melding
   WDK.placeMarkers = function(rows, o){
-    var r = o.radius || [6, 26], maxCount = 1, latest = null, latestId = null;
+    var r = o.radius || [8, 20], maxCount = 1, latest = null, latestId = null;
     rows.forEach(function(b){ if (b.t > maxCount) maxCount = b.t; });
     var items = rows.map(function(b){
       var id = o.id ? o.id(b) : b.id, color = o.color(b);
-      var m = L.circleMarker([b.lat, b.lon], {
-        radius: r[0] + (r[1] - r[0]) * Math.sqrt(b.t / maxCount),
-        color: 'var(--map-surface)',
-        weight: o.weight || 1.4,
-        fillColor: color,
-        fillOpacity: 0.85
+      var rad = Math.round(r[0] + (r[1] - r[0]) * Math.sqrt(b.t / maxCount)), size = rad * 2;
+      var label = o.label ? o.label(b) : WDK.stripExact(b.n).base + ', ' + b.t + (b.t === 1 ? ' melding' : ' meldingen');
+      var icon = L.divIcon({
+        className:'wdk-pin-icon', iconSize:[size, size], iconAnchor:[rad, rad], popupAnchor:[0, -rad],
+        html:'<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:' + color + '">' + SHAPE_SVG[SHAPE[b.dom] || 'circle'] + '</svg>'
       });
-      m.bindPopup(o.popup(b), { maxWidth:240 });
+      var m = L.marker([b.lat, b.lon], { icon:icon, title:label, alt:label, keyboard:true, riseOnHover:true });
+      m.getRadius = function(){ return rad; };   // de pulserende ring van het nieuwste bolletje (map-tools.js) gebruikt dit
+      m.bindPopup(o.popup(b), { maxWidth:260 });
       if (b.ev.length && (!latest || b.ev[0].d > latest.ev[0].d)){ latest = b; latestId = id; }
       return { id:id, lat:b.lat, lon:b.lon, g:b.g, w:b.t, rank:WDK.DOM_RANK[b.dom], color:color, marker:m };
     });

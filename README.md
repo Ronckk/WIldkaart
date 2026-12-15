@@ -17,7 +17,7 @@ Statisch, klaar om te hosten:
 - `assets/site.js` — de gedeelde data-laag: berekent alles uit de meldingen (tellingen, statistieken,
   "laatste 2 weken", weekverwachting, hotspots, weetjes, grafiek per maand) voor elke diersoort
 - Opmaak en scripts per pagina (zie "Opmaak en scripts" hieronder) en `assets/vendor/leaflet/` (de kaartbibliotheek):
-  alles wat de pagina's nodig hebben staat op de site zelf. Het lettertype is Arial (systeemfont, geen eigen bestanden nodig).
+  alles wat de pagina's nodig hebben staat op de site zelf. Het lettertype is dat van het apparaat (systeemfont, geen eigen bestanden nodig).
 
 ## Data: één bron, meerdere kaarten
 
@@ -91,7 +91,7 @@ allereerste oude versie blijft bewaard in `tools/backup/`, de vorige versie stee
 
 **Hoe een rij een stip wordt.** Verwachte kolommen (namen staan in `tools/seatable.config.json`, hoofdletters maken niet
 uit): `Dier` (Wolf/Zwijn/Hert/..., zie `norm_species` in `tools/seatable_sync.py`), `Datum` (met of zonder tijd; tijdzone wordt naar Nederlandse tijd omgezet) en de plek: twee
-getalkolommen `Latitude` en `Longitude` (die vult de kaartpagina in, zie "Meldformulieren") of, voor oudere rijen, een
+getalkolommen `Latitude` en `Longitude` (die vult de verborgen meldpagina in, zie "Meldformulieren") of, voor oudere rijen, een
 geolocatie-kolom `Locatie`. Staat er in een rij een breedte- en lengtegraad, dan gaat die voor; anders wordt `Locatie`
 gelezen. Ook `52,29`, `52.29°` en `52.29 N` worden begrepen. Bij `Aanval` ook `Gedode dier` en `Aantal dood`. De tabel bepaalt het type (zichtmelding of aanval); een
 kolom `Type` mag dat overschrijven. `Tijd`, `Regio` en `Plaats` mogen erbij als je ze toevoegt.
@@ -152,18 +152,23 @@ twee voorbeeldrijen). De oude data als CSV exporteren voor een import in SeaTabl
 
 ## Meldformulieren
 
-Bezoekers melden via twee SeaTable-formulieren ("Meld een zichtmelding" en "Meld een aanval op vee"), maar ze komen er
-eerst langs de pagina `melden.html` (`/melden`). Daar kiezen ze de plek op de kaart (tikken, de pin verslepen, "Gebruik mijn
-locatie" met de GPS van de telefoon, of een plaats/straat zoeken om de kaart te verplaatsen) en gaan dan door naar het
-SeaTable-formulier met de coördinaten al ingevuld; ze vullen nog diersoort en datum in. Reden: op een telefoon toont
-SeaTable bij een geolocatie-kolom alleen losse lengte- en breedtegraadvelden, en die kunnen veel mensen niet invullen.
+De site heeft **geen publieke meldknoppen** meer. Meldingen komen binnen via twee SeaTable-formulieren (zichtmelding en aanval
+op vee), die jij zelf invult via de verborgen pagina `melden-9b34b8ed9b.html` (online: `https://wildkaart.rlode.nl/melden-9b34b8ed9b`). Op die pagina kies je
+de plek op de kaart (tikken, de pin verslepen, "Gebruik mijn locatie" met de GPS van de telefoon, of een plaats of straat zoeken om de
+kaart te verplaatsen) en ga je door naar het SeaTable-formulier met de coördinaten al ingevuld; je vult nog diersoort en datum in. Reden: op
+een telefoon toont SeaTable bij een geolocatie-kolom alleen losse lengte- en breedtegraadvelden.
 
-De pagina is gewone statische HTML/JS (`melden.html`, `assets/melden.js`, `assets/melden.css`): geen server, geen token, niets
-dat naar SeaTable schrijft. De plek reist mee in het adres van het formulier
-(`.../forms/<id>/?prefill_Latitude=52.2913&prefill_Longitude=5.7189`); de plaatsnaam bij de pin komt (in de browser van de
-bezoeker) van PDOK. De adressen van de formulieren, de pagina-adressen en de namen van de kolommen die worden ingevuld staan
-op één plek: `FORMS` en `PREFILL` bovenin `assets/site.js`. De knoppen op de homepage, de soortpagina's en de
-links in de voettekst wijzen naar `/melden?type=zichtmelding` of `?type=aanval`.
+**Verborgen betekent: niet gelinkt en niet vindbaar.** Geen enkele pagina, de sitemap of `robots.txt` verwijst ernaar en de pagina staat op
+`noindex`; het adres is een willekeurige reeks. Het is geen slot: de repo is openbaar, dus de bestandsnaam staat daar, en de
+SeaTable-formulieren zelf zijn bij SeaTable gewoon bereikbaar voor wie de link kent. Veilig voor wat er op de kaart komt is het wel: elke
+inzending wacht op jouw vinkje bij `Verificatie`. Wil je een echt slot, zet dan in SeaTable een wachtwoord of beperkte toegang op de
+formulieren. Het adres veranderen? Hernoem het bestand en pas `HIDDEN` in `tools/test_site_seo.py`, de publicatielijst in
+`.github/workflows/site.yml` en `tools/build_shell.py` aan.
+
+De pagina is gewone statische HTML/JS (`assets/melden.js`, `assets/melden.css`): geen server, geen token, niets dat naar SeaTable schrijft. De
+plek reist mee in het adres van het formulier (`.../forms/<id>/?prefill_Latitude=52.2913&prefill_Longitude=5.7189`); de plaatsnaam bij de pin
+komt (in de browser) van PDOK. De adressen van de formulieren en de namen van de kolommen die worden ingevuld staan op één plek: `FORMS` en
+`PREFILL` bovenin `assets/site.js`.
 
 **Eenmalig in SeaTable (per tabel, dus `Zichtmeldingen` én `Aanval`):**
 
@@ -200,10 +205,10 @@ dan zijn popup. De rekenregel zelf is `WDK.clusterPoints(items, zoom)` en heeft 
 
 Wat elke kaartpagina nodig heeft staat één keer in `assets/map-base.js` (geladen na Leaflet en `site.js`):
 
-- `WDK.baseMap(id, { center, zoom, buttons? })`: de kaart met kaarttegels (licht/donker), formaat en zoomknoppen (`zoomIn`, `zoomOut`, `zoomReset`).
+- `WDK.baseMap(id, { center, zoom, buttons? })`: de kaart met lichte kaarttegels, formaat en zoomknoppen (`zoomIn`, `zoomOut`, `zoomReset`).
 - `WDK.mountSearch({ input, results, find, onSelect, debounce? })`: de zoekbalk met lijst; `find(q)` geeft de resultaten (of een belofte, zoals bij PDOK op de meldpagina).
 - `WDK.placeMarkers(rows, { color, popup, radius?, weight?, id? })`: de bolletjes van een lijst plaatsen, klaar voor `WDK.clusterLayer(...).setItems`.
-- `WDK.revealMap(el)`: scrolt de kaart in beeld. De actieve menuknop die naar boven scrolt staat in `assets/theme.js`.
+- `WDK.revealMap(el)`: scrolt de kaart in beeld. De actieve menuknop die naar boven scrolt staat in `assets/nav.js`.
 
 De pagina's (`wolven-page.js`, `zwijnen-page.js`, `overig-page.js`, `home-stats.js`, `melden.js`) houden alleen over wat bij hen hoort:
 cijfers, popups, kleuren en welke plaatsen er zijn. Een nieuwe kaartpagina laadt `map-base.js` (en `map-tools.js` voor filters en clusters).
@@ -214,7 +219,7 @@ De menubalk en de voettekst (met een eigen achtergrondkleur over de volle breedt
 `tools/build_shell.py` en worden in alle pagina's tussen de markeringen `<!-- shell:nav -->` en `<!-- shell:footer -->`
 gezet. Wijzig je iets (een link, een kolom, de tekst), pas dan het sjabloon aan en draai
 `python3 tools/build_shell.py`; de pagina's niet met de hand aanpassen. `--check` controleert alleen (en draait mee in
-`test_site_seo.py`). De opmaak staat in `assets/shell.css`; de kleur van de balken is `--bar-bg` bovenin dat bestand.
+`test_site_seo.py`). De opmaak staat in `assets/shell.css`; de kleur van de balken is `--bar-bg` in `assets/tokens.css`.
 De meldlinks in de voettekst (`melden?type=...`) staan in het sjabloon zelf. Pagina-eigen voetnoten (bv. de uitleg over
 plaatsnamen) staan per pagina in `PAGES` in het script.
 
@@ -268,33 +273,48 @@ data gebaseerd.
 ## Opmaak en scripts
 
 De pagina's zelf zijn klein: alle opmaak en (bijna) alle code staat in `assets/`, zodat de browser ze één keer ophaalt en
-onthoudt. In elke pagina blijven alleen het regeltje dat het gekozen thema meteen zet (anders flitst de pagina wit), de structured
-data (JSON-LD) en de paar regels die de pagina aan een diersoort koppelen (`WDK.renderReportCta(...)`) inline staan.
+onthoudt. In elke pagina blijven alleen de structured data (JSON-LD) en de markeringen staan die de sync met de meldingen vult.
+
+De stijlbladen worden in deze volgorde geladen: `tokens.css`, (`leaflet.css`), `base.css`, `map-tools.css`, `shell.css`, en daarna de
+pagina-eigen stijl.
 
 | Bestand | Voor |
 | --- | --- |
-| `assets/species.css` | wolven-, zwijnen-, herten- en overig-pagina |
-| `assets/home.css` | homepage |
-| `assets/text.css` | `over.html` en `404.html` |
-| `assets/shell.css`, `assets/map-tools.css` | menubalk en voettekst; filterbalk en hitte-laag (op alle pagina's) |
+| `assets/tokens.css` | **alle kleuren, het lettertype en de focusrand, op één plek** (alle pagina's laden dit eerst) |
+| `assets/base.css` | opmaak die alle pagina's delen: kop, blokken, tabbladen, cijfers, zoeken, kaart en legenda, popups, grafieken, knoppen |
+| `assets/shell.css` | menubalk (met menuknop op een telefoon en "Ga naar de inhoud") en voettekst |
+| `assets/map-tools.css` | filterbalk, tijdschuif, stippen (vormen) en clusters op de kaart |
+| `assets/home.css` | homepage: de lijst "Net binnen gekomen" naast de kaart |
+| `assets/text.css` | `over.html` en `404.html`: lopende tekst en inhoudsopgave |
+| `assets/voorspelling.css`, `assets/melden.css` | de voorspellingspagina en de verborgen meldpagina |
+| `assets/home-map.js` | homepage: de kaart met alle diersoorten, de cijfers en het zoeken |
+| `assets/home-stats.js` | homepage: de lijst met de 10 nieuwste meldingen, grafiek per maand en verwachting |
 | `assets/wolven-page.js`, `zwijnen-page.js`, `herten-page.js`, `overig-page.js` | de kaart, statistieken en verwachting van die pagina |
-| `assets/home-stats.js` | homepage: tabel met de 10 nieuwste meldingen, grafiek per maand en verwachting |
-| `assets/theme.js`, `assets/back-to-top.js` | licht/donker-knop (alle pagina's); knop "Naar boven" (wolvenpagina) |
+| `assets/map-base.js`, `assets/map-tools.js` | gedeelde kaartcode: kaart, zoeken, stippen, clusters, filterbalk |
+| `assets/nav.js`, `assets/back-to-top.js` | menubalk (menuknop, submenu's, actieve knop naar boven); knop "Naar boven" (wolvenpagina) |
 
-Een wijziging in een pagina-eigen script of stijlblad werkt voor iedereen pas als hun browser het bestand opnieuw ophaalt
-(GitHub Pages laat de browser bestanden ~10 minuten bewaren). De data-scripts krijgen daarom een versienummer (zie boven),
-de bestanden in `assets/` niet. Een paginascript rekent op wat eerder wordt geladen: eerst de data, dan `site.js`, Leaflet en
-`map-tools.js`, en pas daarna het paginascript; houd die volgorde aan als je een script toevoegt.
+**Let op bij de lijst op de homepage:** de sync (`seatable_sync.py`, `render_home_page`) schrijft de rijen van "Net binnen gekomen" vooraf in
+`index.html`, tussen `<!-- stat:recent -->`-markeringen, in dezelfde vorm als `home-stats.js` ze tekent. Pas je de opbouw van een rij
+aan (cellen, klassen), pas dan beide aan. De opmaak is alleen CSS (`home.css`), dus een wijziging in het uiterlijk raakt de sync niet.
 
-**Lettertype:** Arial (`font-family:Arial, Helvetica, sans-serif` in alle stijlbladen) — een systeemfont, dus geen eigen
-`.woff2`-bestanden, `@font-face` of verbinding met Google Fonts meer nodig (dat was eerder wel zo; zie de git-geschiedenis
-als je dat terug wilt). `test_site_seo.py` faalt nog steeds als een pagina naar Google Fonts of unpkg linkt.
+**Vormen per soort melding.** Cirkel = zichtmelding, ruit = aanval op vee, driehoek = met jonkies, vierkant = overig. Dat staat op vier
+plekken: de stippen (`WDK.placeMarkers` in `map-base.js`), de legenda's (`.sw-zicht` enz. in `base.css`), de filterknoppen
+(`TYPE_META` in `map-tools.js`) en de type-labels in de lijst (`.rt-type-*` in `home.css`). Wijzig je een vorm of kleur, doe dat
+dan overal.
+
+**Eén lichte stijl.** De site heeft geen licht/donker-schakelaar meer en is altijd licht. De kleuren, het lettertype en de
+focusrand staan in `assets/tokens.css`; wijzig ze daar en nergens anders (de andere stijlbladen hebben geen eigen kleurdefinities meer).
+Alle kleuren zijn getoetst: tekst haalt minstens 4,5 : 1 op de achtergrond, randen van velden minstens 3 : 1. Elk type melding heeft
+behalve een kleur ook een eigen vorm en een naam (cirkel = zicht, ruit = aanval, driehoek = jonkies, vierkant = overig), want kleur alleen
+is voor kleurenblinden niet genoeg.
+
+**Lettertype:** `--font` in `tokens.css`. Dat is nu het lettertype van het apparaat, dus geen `.woff2`-bestanden of verbinding met Google
+Fonts nodig. `test_site_seo.py` faalt als een pagina naar Google Fonts of unpkg linkt.
 
 ## De kaart
 
 De kaarten gebruiken **Leaflet** voor de interactie (zoom, pan, zoeken, popups) met **CARTO's
-basemap-tegels** (Voyager voor licht, Dark Matter voor donker — schakelt automatisch mee met de
-licht/donker-knop). CARTO vereist tegenwoordig een gratis API-key in de tegel-URL (`?key=...`); die
+basemap-tegels** (Voyager, de lichte kaart). CARTO vereist tegenwoordig een gratis API-key in de tegel-URL (`?key=...`); die
 staat in de vier kaartscripts (`wolven-page.js`, `zwijnen-page.js`, `overig-page.js`). Verandert de key,
 pas hem dan in alle vier aan. De tegels zijn de enige externe dienst die de pagina's nog aanroepen.
 

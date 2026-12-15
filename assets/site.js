@@ -28,21 +28,15 @@
   };
 
   // ---------------------------------------------------------------- meldformulieren (SeaTable)
-  // De enige plek waar de formulieradressen staan; pagina's gebruiken WDK.renderReportCta() en WDK.FORMS.
-  // Bezoekers gaan eerst langs `page` (melden.html: locatie kiezen op de kaart of met GPS) en komen daarna in het SeaTable-formulier
+  // De enige plek waar de formulieradressen staan (alleen gebruikt door de verborgen meldpagina, zie README).
+  // De verborgen meldpagina laat de plek kiezen op de kaart of met GPS en gaat daarna naar het SeaTable-formulier
   // `url` met de coördinaten al ingevuld. SeaTable kan een geolocatie-kolom niet vooraf invullen, wel tekst en getallen, dus het
   // formulier heeft twee losse getalkolommen; hun namen staan in PREFILL en moeten kloppen met `columns.lat/lon` in tools/seatable.config.json.
   var FORMS = {
-    zichtmelding: { label:'Meld een zichtmelding', page:'melden?type=zichtmelding', url:'https://cloud.seatable.io/dtable/forms/ddd1720d-7add-4e83-a54e-a37ec8c4fafe/' },
-    aanval:       { label:'Meld een aanval op vee', page:'melden?type=aanval',       url:'https://cloud.seatable.io/dtable/forms/b4e47b67-a310-4620-a61d-384bc23393cd/' }
+    zichtmelding: { label:'Meld een zichtmelding', url:'https://cloud.seatable.io/dtable/forms/ddd1720d-7add-4e83-a54e-a37ec8c4fafe/' },
+    aanval:       { label:'Meld een aanval op vee', url:'https://cloud.seatable.io/dtable/forms/b4e47b67-a310-4620-a61d-384bc23393cd/' }
   };
   var PREFILL = { lat:'Latitude', lon:'Longitude' };
-  function formLink(type, text){
-    return '<a href="' + FORMS[type].page + '">' + text + '</a>';
-  }
-  var REPORT_NOTE = 'Elke melding wordt eerst gecontroleerd voordat hij op de kaart komt (<a href="over#controle">zo doen we dat</a>).';
-  var DEFAULT_REPORT = { title:'Zelf iets gezien?', types:['zichtmelding', 'aanval'],
-    text:'Zag je een wild dier, of is er vee aangevallen? Geef het door via een van de formulieren. ' + REPORT_NOTE };
 
   // ---------------------------------------------------------------- diersoorten
   var SPECIES = {
@@ -57,11 +51,8 @@
         activityPhrase:'waar het de laatste tijd het vaakst raak was',
         hotspotTypes:['aanval'],
         hotspotHeading:'Waar is het nu het vaakst raak?',
-        hotspotNoun:'aanvalsmeldingen',
-        cta:'Weet je van een wolvenmelding op de Veluwe? ' + formLink('zichtmelding', 'Geef \u2018m door') + ', dan groeit deze kaart mee.'
-      },
-      report:{ title:'Wolf gezien of een aanval op vee?', types:['zichtmelding', 'aanval'],
-        text:'Geef het door via een van de formulieren. ' + REPORT_NOTE }
+        hotspotNoun:'aanvalsmeldingen'
+      }
     },
     zwijn: {
       key:'zwijn', label:'Zwijn', plural:'zwijnen', mapName:'zwijnenkaart', meldingLabel:'Zwijnenmelding',
@@ -73,11 +64,8 @@
         activityPhrase:'waar het de laatste tijd het vaakst gemeld werd',
         hotspotTypes:null, // alle soorten meldingen
         hotspotHeading:'Waar wordt het nu het vaakst gemeld?',
-        hotspotNoun:'meldingen',
-        cta:'Weet je van een zwijnenmelding op de Veluwe (met of zonder schade)? ' + formLink('zichtmelding', 'Geef \u2018m door') + ', dan groeit deze kaart mee.'
-      },
-      report:{ title:'Zwijn gezien?', types:['zichtmelding'],
-        text:'Geef het door via het formulier. ' + REPORT_NOTE }
+        hotspotNoun:'meldingen'
+      }
     },
     hert: {
       key:'hert', label:'Hert', plural:'herten', mapName:'hertenkaart', meldingLabel:'Hertenmelding',
@@ -89,11 +77,8 @@
         activityPhrase:'waar het de laatste tijd het vaakst gemeld werd',
         hotspotTypes:null, // alle soorten meldingen
         hotspotHeading:'Waar wordt het nu het vaakst gemeld?',
-        hotspotNoun:'meldingen',
-        cta:'Weet je van een hertenmelding op de Veluwe? ' + formLink('zichtmelding', 'Geef ‘m door') + ', dan groeit deze kaart mee.'
-      },
-      report:{ title:'Hert gezien?', types:['zichtmelding'],
-        text:'Geef het door via het formulier. ' + REPORT_NOTE }
+        hotspotNoun:'meldingen'
+      }
     },
     // Alle andere dieren (ree, vos, ...) op één pagina; elke melding onthoudt zelf welk dier het was (`diersoort`).
     andere: {
@@ -106,11 +91,8 @@
         activityPhrase:'waar het de laatste tijd het vaakst gemeld werd',
         hotspotTypes:null,
         hotspotHeading:'Waar wordt het nu het vaakst gemeld?',
-        hotspotNoun:'meldingen',
-        cta:'Ander dier gezien? ' + formLink('zichtmelding', 'Geef het door') + ', dan groeit deze kaart mee.'
-      },
-      report:{ title:'Ander dier gezien?', types:['zichtmelding'],
-        text:'Ree, vos of een ander wild dier? Geef het door via het formulier. ' + REPORT_NOTE }
+        hotspotNoun:'meldingen'
+      }
     }
   };
   var SPECIES_ORDER = ['wolf','zwijn','hert','andere'];
@@ -397,8 +379,7 @@
           : 'Voor ' + sp.plural + ' ' + (f.eventCount === 1 ? 'staat' : 'staan') + ' er nu ' + meldingen(f.eventCount) + ' in de data, verdeeld over ' +
             f.historyWeeks + ' volledige ' + (f.historyWeeks === 1 ? 'week' : 'weken') + '.') + ' Vanaf ' + f.minEvents + ' meldingen en ' + f.minWeeks +
         ' weken geschiedenis rekenen we hier automatisch een voorzichtige inschatting uit van de meldingsdruk per week en de plekken waar het het vaakst gemeld wordt. ' +
-        'Met minder is er nog geen betrouwbaar patroon te herkennen, en dat gaan we hier dus niet verzinnen.</p>' +
-        '<div class="card-foot">' + cfg.cta + '</div>';
+        'Met minder is er nog geen betrouwbaar patroon te herkennen, en dat gaan we hier dus niet verzinnen.</p>';
       el.innerHTML = html;
       return f;
     }
@@ -638,18 +619,6 @@
       barChartHtml(items, 'Balkdiagram: aantal meldingen per diersoort. ');
   }
 
-  // ---------------------------------------------------------------- knoppen naar de meldformulieren
-  // o: { species?:'wolf'|'zwijn' }  (zonder soort: de algemene tekst met beide knoppen, voor de homepage)
-  function renderReportCta(el, o){
-    if (!el) return;
-    var cfg = (o && o.species && SPECIES[o.species] && SPECIES[o.species].report) || DEFAULT_REPORT;
-    el.innerHTML = '<h2 class="card-title">' + cfg.title + '</h2><p class="sub">' + cfg.text + '</p><div class="rc-actions">' +
-      cfg.types.map(function(t, i){
-        return '<a class="rc-btn' + (i === 0 ? ' is-primary' : '') + '" href="' + FORMS[t].page + '">' +
-          FORMS[t].label + '<span class="rc-arrow" aria-hidden="true">&#8594;</span></a>';
-      }).join('') + '</div>';
-  }
-
   // ---------------------------------------------------------------- grafiek: meldingen per maand
   // series: [{ key, label, color, rows:[plaatsen] }]  ->  gestapelde staafgrafiek in `el`
   function renderMonthlyChart(el, series){
@@ -821,7 +790,7 @@
     events:events, cmpEvents:cmpEvents, recent:recent, recentLabel:recentLabel, stats:stats, periodLabel:periodLabel,
     FILTER_TYPES:FILTER_TYPES, emptyFilter:emptyFilter, isEmptyFilter:isEmptyFilter, parseFilter:parseFilter, filterToParams:filterToParams,
     applyFilter:applyFilter, monthList:monthList, typesPresent:typesPresent, recentCutoff:recentCutoff,
-    FORMS:FORMS, PREFILL:PREFILL, renderReportCta:renderReportCta,
+    FORMS:FORMS, PREFILL:PREFILL,
     renderScopeNote:renderScopeNote, forecast:forecast, renderForecast:renderForecast, renderFunFacts:renderFunFacts, renderLivestock:renderLivestock, renderSpeciesBars:renderSpeciesBars, renderMonthlyChart:renderMonthlyChart, barChartHtml:barChartHtml, victimsLabel:victimsLabel
   };
 })(window);

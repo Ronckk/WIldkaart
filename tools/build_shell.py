@@ -30,7 +30,7 @@ PAGES = {
     'overig.html':  {'active': 'overig',  'notes': ['<div>%s</div>' % PLACE_NOTE]},
     'over.html':    {'active': None,      'notes': []},
     '404.html':     {'active': None,      'notes': []},
-    'melden.html':  {'active': None,      'notes': []},
+    'melden-9b34b8ed9b.html':  {'active': None,      'notes': []},
     'voorspelling.html': {'active': 'voorspelling', 'notes': []},
 }
 
@@ -59,14 +59,14 @@ def nav_html(active):
                 % (' active' if (active == key or in_sub) else '', link, label, sub_id, sub_id, lis))
     links = [item(*m) for m in MENU]
     links.append(item('overig', 'Overig', 'overig'))
-    return '''<header class="site-header"><div class="site-header-inner">
-  <nav class="navbar" aria-label="Hoofdmenu">
+    return '''<a class="skip-link" href="#main">Ga naar de inhoud</a>
+<header class="site-header"><div class="site-header-inner">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="brand-name">Wilde Dieren in Kaart</span></a>
+  <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <nav class="navbar" id="siteNav" aria-label="Hoofdmenu">
     <div class="nav-links">
       %s
     </div>
-    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Wissel tussen licht en donker">
-      <span class="icon-sun">&#9728;&#65039;</span><span class="icon-moon">&#127769;</span>
-    </button>
   </nav>
 </div></header>''' % '\n      '.join(links)
 
@@ -91,13 +91,6 @@ def footer_html(notes):
           <li><a href="zwijnen">Zwijnen</a></li>
           <li><a href="herten">Herten</a></li>
           <li><a href="overig">Overig</a></li>
-        </ul>
-      </nav>
-      <nav class="footer-col" aria-label="Melden">
-        <h2>Melden</h2>
-        <ul>
-          <li><a href="melden?type=zichtmelding">Meld een zichtmelding</a></li>
-          <li><a href="melden?type=aanval">Meld een aanval op vee</a></li>
         </ul>
       </nav>
       <nav class="footer-col" aria-label="Over de site">

@@ -6,7 +6,7 @@
 
   var COLORS = {
     zichtmelding: 'var(--s-zicht)',
-    jonkies: 'var(--pal-4)',
+    jonkies: 'var(--s-jonkies)',
     overig: 'var(--s-overig)'
   };
   var TYPE_LABEL = WDK.TYPE_LABEL, fmtDate = WDK.fmtDate, nameHtml = WDK.nameHtml;
